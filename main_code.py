@@ -6,13 +6,15 @@
 import matplotlib.pyplot as plt
 import streamlit as st
 import math
+import csv
+import os
 
 # Lists default spending categories and corresponding spending limit on initial run
 default = {"School Supplies":100, "Hygiene":25, "Groceries":50, "Gas":75, "Emergency":100, "Subscriptions":15, "Clothing":25, "Fun":50}
 if "cats" not in st.session_state:
-    st.session_state.cats = default
+    st.session_state.cats = default.copy()
 if "remaining" not in st.session_state:
-    st.session_state.remaining = default
+    st.session_state.remaining = default.copy()
 if "spent" not in st.session_state:
     st.session_state.spent = {}
 for key in st.session_state.cats.keys():
@@ -44,8 +46,8 @@ def handle_cat_erase():
 
 # Handles resetting all categories to default settings
 def handle_cat_default():
-    st.session_state.cats = default
-    st.session_state.remaining = default
+    st.session_state.cats = default.copy()
+    st.session_state.remaining = default.copy()
     st.session_state.spent = {}
     for i in st.session_state.cats:
         st.session_state.spent[i] = 0
@@ -88,11 +90,22 @@ with st.form("cats_form", enter_to_submit = False, clear_on_submit = True):
     st.form_submit_button("Load Default Categories", on_click = handle_cat_default)
 
 # Handles purchases submit
+
+CSV_FILE = "purchases.csv"
+
 def handle_purchase_submit():
     cat = st.session_state["cat"]
     amount = st.session_state["amount"]
+    
     if cat and amount:
         st.session_state.spent[cat] += amount
+    # Prints purchases to a csv file
+    file_exists = os.path.exists(CSV_FILE)
+    with open(CSV_FILE, "a", newline="") as f:
+        writer = csv.writer(f)
+        if not file_exists:
+            writer.writerow(["category", "amount", "purchase"])  # header, written once
+        writer.writerow([cat, amount, tag])
 
 # Places purchases form in streamlit
 with st.form("purchases_form", enter_to_submit = False, clear_on_submit = True):
