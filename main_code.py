@@ -102,6 +102,14 @@ with st.form("cats_form", enter_to_submit = False, clear_on_submit = True):
     st.form_submit_button("Load Default Categories", on_click = handle_cat_default)
 
 # Handles purchases submit
+def write_purchase_to_csv(cat, amount, tag):
+    file_exists = os.path.exists(CSV_FILE)
+    with open(CSV_FILE, "a", newline="") as f:
+        writer = csv.writer(f)
+        if not file_exists:
+            writer.writerow(["category", "amount", "purchase"])  # header, written once
+        if tag:
+            writer.writerow([cat, amount, tag])
 
 def handle_purchase_submit():
     cat = st.session_state["cat"]
@@ -110,12 +118,7 @@ def handle_purchase_submit():
     if cat and amount:
         st.session_state.spent[cat] += amount
     # Prints purchases to a csv file
-    file_exists = os.path.exists(CSV_FILE)
-    with open(CSV_FILE, "a", newline="") as f:
-        writer = csv.writer(f)
-        if not file_exists:
-            writer.writerow(["category", "amount", "purchase"])
-        writer.writerow([cat, amount, tag])
+    write_purchase_to_csv(cat, amount, tag)
 
 # Places purchases form in streamlit
 with st.form("purchases_form", enter_to_submit = False, clear_on_submit = True):
