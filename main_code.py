@@ -8,6 +8,15 @@ import streamlit as st
 import math
 import csv
 import os
+import pandas as pd
+
+CSV_FILE = "purchases.csv"
+
+# Deletes the csv once at the start of each new session
+if "csv_reset" not in st.session_state:
+    if os.path.exists(CSV_FILE):
+        os.remove(CSV_FILE)
+    st.session_state.csv_reset = True
 
 # Lists default spending categories and corresponding spending limit on initial run
 default = {"School Supplies":100, "Hygiene":25, "Groceries":50, "Gas":75, "Emergency":100, "Subscriptions":15, "Clothing":25, "Fun":50}
@@ -91,12 +100,10 @@ with st.form("cats_form", enter_to_submit = False, clear_on_submit = True):
 
 # Handles purchases submit
 
-CSV_FILE = "purchases.csv"
-
 def handle_purchase_submit():
     cat = st.session_state["cat"]
     amount = st.session_state["amount"]
-    
+    tag = st.session_state["tag"]
     if cat and amount:
         st.session_state.spent[cat] += amount
     # Prints purchases to a csv file
@@ -104,7 +111,7 @@ def handle_purchase_submit():
     with open(CSV_FILE, "a", newline="") as f:
         writer = csv.writer(f)
         if not file_exists:
-            writer.writerow(["category", "amount", "purchase"])  # header, written once
+            writer.writerow(["category", "amount", "purchase"])
         writer.writerow([cat, amount, tag])
 
 # Places purchases form in streamlit
@@ -116,7 +123,7 @@ with st.form("purchases_form", enter_to_submit = False, clear_on_submit = True):
     with col2:
         st.number_input("Input Amount:", key = "amount", step = 1, min_value = 0)
     with col3:
-        st.text_input("(Optional) What is this purchase?", key = "tag")
+        st.text_input("(Optional) What is this purchase?", key = "tag",)
     st.form_submit_button("Confirm Changes", on_click = handle_purchase_submit)
 
 if st.session_state.cats:
@@ -153,3 +160,7 @@ if st.session_state.cats:
     st.pyplot(fig)
 else:
     st.write("No categories to display")
+
+if os.path.exists(CSV_FILE):
+    with open(CSV_FILE) as f:
+        st.download_button("Download purchases", f.read(), file_name="purchases.csv")
