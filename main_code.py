@@ -58,8 +58,11 @@ def handle_cat_default():
     st.session_state.cats = default.copy()
     st.session_state.remaining = default.copy()
     st.session_state.spent = {}
-    for i in st.session_state.cats:
-        st.session_state.spent[i] = 0
+    keys = list(st.session_state.cats.keys())
+    i = 0
+    while i < len(keys):
+        st.session_state.spent[keys[i]] = 0
+        i += 1
 
 def handle_cat_del():
     for key, value in list(st.session_state.cats.items()):
